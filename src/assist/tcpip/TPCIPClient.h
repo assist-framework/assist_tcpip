@@ -1,0 +1,82 @@
+#pragma once
+
+#include <sys/socket.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+
+#include <boost/thread.hpp>
+
+#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/Base.h>
+#include <assist/core/components/RTScheduler.h>
+#include <assist/image/data/ImageData.h>
+#include <assist/core/model/TaskPolicy.h>
+
+#include <atomic>
+#include <mutex>
+#include <iostream>
+#include <fstream>
+
+typedef int SOCKET;
+#define SOCKET_ERROR   -1
+#define INVALID_SOCKET  -1
+
+namespace assist::tcpipclient {
+
+class tcpipclient : public core::TaskNode
+{
+public:
+
+    core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
+    core::DataLinkOut<assist::image::BufferImageData> d_image;
+
+    core::Params<std::string> d_addr;
+    core::Params<int> d_port;
+    core::Params<double> d_scale;
+
+    assist::image::BufferImageData m_image;
+    std::atomic<int> m_readyThread;
+    bool m_init;
+    boost::thread * m_thread;
+    bool m_runThread;
+    std::mutex m_mutexDisplay;
+    unsigned int m_imageSizeWidth;
+    unsigned int m_imageSizeHeight;
+    unsigned int m_bufferSize;
+    unsigned char* m_readBufferPtr = nullptr;
+    unsigned char* m_displayBufferPtr = nullptr;
+    bool m_newData;
+
+    tcpipclient();
+    virtual ~tcpipclient();
+
+    void init();
+    void getData();
+    void swapBuffer();
+
+    virtual void execute()
+    {
+        if(m_init)
+            getData();
+    }
+};
+
+class tcpipClientThread{
+public:
+    SOCKET m_dataSocket;
+    struct sockaddr_in m_mySocketAddr;
+    int m_numberBitesRead;
+    int m_numberBitesToRead;
+
+    tcpipclient *simu;
+
+    tcpipClientThread(tcpipclient *tcpipclientClasse, const std::string & addr, int port);
+
+    void init(const char * addr,int port);
+    void threadReceiveFunction();
+
+    void operator()();
+
+};
+
+}
