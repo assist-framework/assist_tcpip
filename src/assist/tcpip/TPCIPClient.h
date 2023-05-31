@@ -11,6 +11,7 @@
 #include <assist/core/components/RTScheduler.h>
 #include <assist/image/data/ImageData.h>
 #include <assist/core/model/TaskPolicy.h>
+#include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <atomic>
 #include <mutex>
@@ -28,23 +29,23 @@ class tcpipclient : public core::TaskNode
 public:
 
     core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
-    core::DataLinkOut<assist::image::BufferImageData> d_image;
+    core::DataLinkOut<opencv::OpenCVImageData> d_image;
 
     core::Params<std::string> d_addr;
     core::Params<int> d_port;
     core::Params<double> d_scale;
 
-    assist::image::BufferImageData m_image;
+    opencv::OpenCVImageData m_image;
     std::atomic<int> m_readyThread;
     bool m_init;
     boost::thread * m_thread;
     bool m_runThread;
-    std::mutex m_mutexDisplay;
+    std::mutex m_mutex;
     unsigned int m_imageSizeWidth;
     unsigned int m_imageSizeHeight;
+    unsigned int m_imageSizeChannel;
     unsigned int m_bufferSize;
-    unsigned char* m_readBufferPtr = nullptr;
-    unsigned char* m_displayBufferPtr = nullptr;
+    std::vector<unsigned char> m_readBuffer;
     bool m_newData;
 
     tcpipclient();
@@ -52,7 +53,6 @@ public:
 
     void init();
     void getData();
-    void swapBuffer();
 
     virtual void execute()
     {
@@ -67,12 +67,14 @@ public:
     struct sockaddr_in m_mySocketAddr;
     int m_numberBitesRead;
     int m_numberBitesToRead;
+    std::vector<unsigned char> m_writeBuffer;
 
     tcpipclient *simu;
 
     tcpipClientThread(tcpipclient *tcpipclientClasse, const std::string & addr, int port);
 
     void init(const char * addr,int port);
+    void switchBuffer();
     void threadReceiveFunction();
 
     void operator()();

@@ -4,5 +4,6 @@
 namespace assist::tcpipclient {
 
 int TCPIPClientClass = core::RegisterObject("TCPIPClient")
-.add<tcpipclient>();
+.add_task<tcpipclient>();
 }
+

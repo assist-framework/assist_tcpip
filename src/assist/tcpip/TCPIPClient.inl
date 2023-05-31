@@ -14,8 +14,10 @@ tcpipclient::tcpipclient()
     , m_init(false)
     , m_imageSizeWidth(0)
     , m_imageSizeHeight(0)
+    , m_imageSizeChannel(0)
     , m_newData(false)
     , m_bufferSize(0)
+    , m_readBuffer(0)
 {
     m_thread     = NULL;
     m_runThread = false;
@@ -47,32 +49,24 @@ void tcpipclient::getData() {
         m_thread = new boost::thread(tcpipClientThread(this, d_addr.getValue(), d_port.getValue()));
     }
 
-    if (m_newData){
-        m_displayBufferPtr = new unsigned char[m_bufferSize + 1] {0};
-        swapBuffer();
-        //std::cout << "m_bufferSize is equal to: " << m_bufferSize << std::endl;
+    if (m_newData && (!m_readBuffer.empty())){
         {
-            const std::lock_guard<std::mutex> lock(m_mutexDisplay);
-            m_image.copyFrom(m_imageSizeWidth,m_imageSizeHeight,1,1,m_displayBufferPtr);
+            const std::lock_guard<std::mutex> lock(m_mutex);
+            m_image.copyFrom(m_imageSizeWidth,m_imageSizeHeight,m_imageSizeChannel,1,&m_readBuffer[0]);
         }
-        d_image->setValue(m_image);
+        d_image.setValue(m_image);
         m_newData = false;
     }
 }
 
-void tcpipclient::swapBuffer(){
-    const std::lock_guard<std::mutex> lock(m_mutexDisplay);
-    unsigned char* temp = m_displayBufferPtr;
-    m_displayBufferPtr = m_readBufferPtr;
-    m_readBufferPtr = temp;
-}
 
 //// Thread functions
 
 tcpipClientThread::tcpipClientThread(tcpipclient *tcpipclientClasse, const std::string & addr, int port)
     : m_dataSocket(INVALID_SOCKET),
       m_numberBitesRead(0),
-      m_numberBitesToRead(0)
+      m_numberBitesToRead(0),
+      m_writeBuffer(0)
 {
     this->simu = tcpipclientClasse;
     init(addr.c_str(),port);
@@ -116,29 +110,34 @@ void tcpipClientThread::init(const char *addr, int port) {
     simu->m_runThread = true;
 }
 
+void tcpipClientThread::switchBuffer(){
+    const std::lock_guard<std::mutex> lock(simu->m_mutex);
+    std::vector<unsigned char>* temp = &simu->m_readBuffer;
+    simu->m_readBuffer = m_writeBuffer;
+    m_writeBuffer = *temp;
+}
+
 void tcpipClientThread::threadReceiveFunction() {
 
     auto ReadyToRead = [this]() {
-        int width_1 = 0;
+        switchBuffer();
+        unsigned int width = 0;
+        unsigned int height = 0;
+        unsigned int channel = 0;
         if(m_numberBitesRead == 0
-                    && recv(m_dataSocket, &width_1, 1, 0) != SOCKET_ERROR) {
-                int width_2 = 0;
-                int height_1 =0;
-                int height_2 =0;
-                recv(m_dataSocket, &width_2, 1, 0);
-                recv(m_dataSocket, &height_1, 1, 0);
-                recv(m_dataSocket, &height_2, 1, 0);
-                const unsigned int widthImage = width_1 + width_2;
-                const unsigned int heightImage = height_1 + height_2;
-                simu->m_imageSizeWidth = widthImage;
-                simu->m_imageSizeHeight = heightImage;
-                //std::cout << "Image Size Width: " << widthImage << std::endl;
-                //std::cout << "Image Size Height: " << heightImage << std::endl;
+                    && recv(m_dataSocket, &width, 4, 0) != SOCKET_ERROR) {
+                recv(m_dataSocket, &height, 4, 0);
+                recv(m_dataSocket, &channel, 4, 0);
 
-                m_numberBitesToRead = widthImage * heightImage;
+                simu->m_imageSizeWidth = width;
+                simu->m_imageSizeHeight = height;
+                simu->m_imageSizeChannel = channel;
+
+                m_numberBitesToRead = width * height * channel;
                 simu->m_bufferSize = m_numberBitesToRead;
+
                 //std::cout << "numberBitesToRead is equal to: " << m_numberBitesToRead << std::endl;
-                simu->m_readBufferPtr = new unsigned char[m_numberBitesToRead + 1] {0};
+                m_writeBuffer.resize(m_numberBitesToRead);
                 return true;
         }
         return false;
@@ -147,13 +146,10 @@ void tcpipClientThread::threadReceiveFunction() {
     if (ReadyToRead()) {
         int numberBitesReadLoop = 0;
         {
-            std::mutex m_mutexRead;
-            const std::lock_guard<std::mutex> lock(m_mutexRead);
-            //std::cout << "m_mutexRead is lock" << std::endl;
             while (m_numberBitesRead < m_numberBitesToRead) {
-                numberBitesReadLoop = recv(m_dataSocket, &simu->m_readBufferPtr[m_numberBitesRead], m_numberBitesToRead - m_numberBitesRead, 0);
-                //std::cout << "numberBitesReadLoop is equal to: " << numberBitesReadLoop << std::endl;
-                //std::cout << "numberBitesRead total is equal to: " << m_numberBitesRead << std::endl;
+
+                numberBitesReadLoop = recv(m_dataSocket, &m_writeBuffer[m_numberBitesRead], m_numberBitesToRead - m_numberBitesRead, 0);
+
                 if (numberBitesReadLoop == SOCKET_ERROR) {
                     std::cerr << "Error numberBitesReadLoop is equal to: " << SOCKET_ERROR << std::endl;
                     return;
@@ -161,12 +157,11 @@ void tcpipClientThread::threadReceiveFunction() {
                 else
                     m_numberBitesRead+=numberBitesReadLoop;
             }
-            //std::cout << "Number of processed bites: " << m_numberBitesRead << std::endl;
+
             m_numberBitesRead =0;
             m_numberBitesToRead =0;
             simu->m_newData = true;
         }
-        //std::cout << "m_mutexRead is unlock" << std::endl;
     }
 }
 
