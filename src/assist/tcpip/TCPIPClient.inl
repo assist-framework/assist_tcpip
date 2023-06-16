@@ -22,8 +22,11 @@ tcpipclient::tcpipclient()
     m_thread     = NULL;
     m_runThread = false;
 
-    installTask({&d_scheduler}, std::bind(&tcpipclient::execute,this))
-            .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_image});
+    installTask(std::bind(&tcpipclient::execute,this))
+            .addRequirements<core::TaskRequirement_Connected>({&d_image})
+            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_image})
+            .addInputs<core::TaskInput_OnValidation >();
+
 }
 
 tcpipclient::~tcpipclient() {
@@ -53,6 +56,12 @@ void tcpipclient::getData() {
         {
             const std::lock_guard<std::mutex> lock(m_mutex);
             m_image.copyFrom(m_imageSizeWidth,m_imageSizeHeight,m_imageSizeChannel,1,&m_readBuffer[0]);
+//            double max = m_readBuffer[0];
+//            for (int i=0; i<100000; i++) {
+//                if (m_readBuffer[i] > max)
+//                    max = m_readBuffer[i];
+//            }
+//            std::cout << "max: " << max << std::endl;
         }
         d_image.setValue(m_image);
         m_newData = false;

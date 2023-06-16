@@ -76,8 +76,10 @@ public:
         m_thread = NULL;
         m_runThread = false;
 
-        installTask({&d_scheduler}, std::bind(&tcpipServer::execute,this))
-                .addPolicy<core::TaskPolicy_Required>(std::list<core::BaseLink*>{&d_imageIn});
+        installTask(std::bind(&tcpipServer::execute,this))
+                .addRequirements<core::TaskRequirement_Connected>({&d_scheduler})
+                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
+                .addInputs<core::TaskInput_OnValidation >();
 
         d_numberOfMaxConnections.addCallback([=](){
             this->resizeVector();;
