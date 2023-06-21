@@ -6,7 +6,7 @@ namespace assist::tcpipclient {
 
 tcpipclient::tcpipclient()
     : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_addr(initParams(&d_addr, std::string("192.168.122.65"), "multicastAddress", "MulticastAddress"))
+    , d_addr(initParams(&d_addr, std::string("10.0.10.45"), "multicastAddress", "MulticastAddress"))
     , d_port(initParams(&d_port, 4013, "dataPort", "DataPort"))
     , d_image(initLink(&d_image, "image", "Image"))
     , d_scale(initParams(&d_scale, 1.0, "scale", "scale markers"))
@@ -23,9 +23,9 @@ tcpipclient::tcpipclient()
     m_runThread = false;
 
     installTask(std::bind(&tcpipclient::execute,this))
-            .addRequirements<core::TaskRequirement_Connected>({&d_image})
-            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_image})
-            .addInputs<core::TaskInput_OnValidation >();
+            .addRequirements<core::TaskRequirement_Connected>({&d_image,&d_scheduler})
+            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
+            .addInputs<core::TaskInput_OnTaskValidation >();
 
 }
 

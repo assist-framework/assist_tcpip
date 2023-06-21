@@ -79,7 +79,7 @@ public:
         installTask(std::bind(&tcpipServer::execute,this))
                 .addRequirements<core::TaskRequirement_Connected>({&d_scheduler})
                 .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-                .addInputs<core::TaskInput_OnValidation >();
+                .addInputs<core::TaskInput_OnTaskValidation >();
 
         d_numberOfMaxConnections.addCallback([=](){
             this->resizeVector();;
