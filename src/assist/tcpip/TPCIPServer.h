@@ -60,10 +60,10 @@ public:
     std::mutex m_mutex;
 
     tcpipServer()
-        : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
+        : d_scheduler(_init("scheduler", "Scheduler"))
         , d_addr(initParams(&d_addr, std::string("192.168.122.38"), "multicastAddress", "MulticastAddress"))
         , d_port(initParams(&d_port, 4013, "dataPort", "DataPort"))
-        , d_imageIn(initLink(&d_imageIn, "image", "Image"))
+        , d_imageIn(_init("image", "Image"))
         , d_scale(initParams(&d_scale, 1.0, "scale", "scale markers"))
         , d_numberOfMaxConnections(initParams(&d_numberOfMaxConnections, 5, "NbrConnections", "nbrConections"))
         , m_init(false)
