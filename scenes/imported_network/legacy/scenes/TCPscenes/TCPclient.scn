@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+
+    <RequiredPlugin name="NetworkPluin" pluginName="networkplugin" />
+<!--    <RequiredPlugin pluginName="OptiTrackPlugin" />-->
+        <VisualStyle displayFlags="showCollisionModels" />
+
+<!-- 	<UDPclient name="server" host="192.168.1.41" port="1234" printLog="1" /> -->
+<!--         <TCPclient name="server" host="192.168.122.28" port="1234" /> -->
+		<TCPclient name="server" host="127.0.01" port="1234" />
+        <SceneReceiver socket="@server.socket" />
+
+<!--        <RemoteObject name="rigid">-->
+
+</Node>
+

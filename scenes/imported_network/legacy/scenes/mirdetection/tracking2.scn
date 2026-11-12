@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+        <RequiredPlugin pluginName="ConectToRobotPlugin" />
+        <RequiredPlugin pluginName="ConstraintGeometryPlugin" />
+        <RequiredPlugin pluginName="NeedleConstraintPlugin" />
+        <RequiredPlugin pluginName="ConectToOptiTrack" />
+        <RequiredPlugin pluginName="ConectPlugin" />
+        <RequiredPlugin pluginName="SofaCUDA" />
+        <RequiredPlugin pluginName="SofaCUDADev" />
+        <RequiredPlugin pluginName="SofaAsyncSolvers" />
+        <RequiredPlugin pluginName="SofaCUDASolvers" />
+        <RequiredPlugin pluginName="RegistrationConstraintPlugin" />
+        <RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin name="NetworkPluin" pluginName="networkplugin" />
+        <NetworkServer />
+        <!-- <RequiredPlugin pluginName="BoundaryConditionsPlugin" /> -->
+
+        <VisualStyle displayFlags="showVisualModels hideBehaviorModels showCollisionModels hideMappings hideForceFields hideWireframe" />
+	<FreeMotionAnimationLoop />
+	<GenericConstraintSolver tolerance="0.0001" maxIt="5000" printLog="false" />
+    
+	<ConnectToOptiTrack name="motiveData" drawScale="0.002" />     
+	<!-- <LightManager name="lights" ambient="1 1 1 1" listening="true" />            -->
+
+	<!-- <QuaternionHandler name="handler" position="0 0 0 0 0 0 1"/> -->
+	<!-- <MechanicalObject name="ms" template="Rigid" position="@handler.position" showObject="true" /> -->
+
+	<Node name="markers" >
+                <PointSetTopologyContainer name="Container" position="@../motiveData.trackedMarkers"/>
+		<PointSetTopologyModifier name="Modifier" />	
+		<MechanicalObject template="Vec3d" name="MO" position=" "/>        
+		<PointGeometry name="markers" />
+		<EngineToTopology name="pointsTopo" position="@../motiveData.trackedMarkers" />        
+		<SphereModel radius="0.001" color="1 0 1 1" />
+	</Node>
+	
+	<Node name="FEM">         		 
+		<EulerImplicitSolver />
+                <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioners="solver" use_precond="true" update_step="10" />
+		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrix3f"/>
+
+                <MeshVTKLoader name="loader" filename="data/meshes/liver000.vtu"  />
+                <TetrahedronSetTopologyContainer name="Container" src="@loader" />
+                <TetrahedronSetTopologyModifier name="Modifier"/>
+                        
+                <MechanicalObject name="mstate" template="Vec3d" />
+                <TetrahedronFEMForceField name="forceField" youngModulus="1300" poissonRatio="0.4" />
+                <UniformMass totalMass="0.007" /> 
+                        
+                <RWTransform name="transform" filename="calibGel.dat" write="false" />
+                <ObjectHandler rotateAroundBarycenter="false" transform="@transform.transform"  listening="1" drawScale="0.1" />
+         
+                <Node name="markersPosOnGel" >
+                        <VisualStyle displayFlags="showCollisionModels" />
+                        <MeshObjLoader name="loader" filename="data/meshes/markers_registered_scaled.obj" />
+                        <PointSetTopologyContainer position="@loader.position" />
+                        <MechanicalObject name="dofs" />                   
+                        <PointGeometry name="markersOngel" />
+                        <SphereModel radius="0.001" color="0 1 0 1" />
+                        <BarycentricMapping listening="true" />                 
+                </Node >
+
+                <!-- <Node name="Visu" tags="Visual" >
+                            <OglModel  name="VisualModel" color="0.6000 0.3000 0.3000 0.9"  filename="data/meshes/parenchyma_scaled.obj" />
+                            <BarycentricMapping name="visual mapping" input="@../mo" output="@VisualModel" />
+                </Node>  -->
+                
+		<Node name="visual" >			
+			<VisualStyle displayFlags="showCollisionModels showWireframe" />
+			<Mesh filename="data/meshes/parenchyma_scaled.obj" name="loader" />
+			<!-- <OglModel color="1.000 1.000 1.000 0.6" name="visualModel" /> -->
+			<MechanicalObject name="mo" />
+                        <RemoteObject name="liver" state="mo" />
+			<!-- <Triangle color="1 1 1 0.3" /> -->			
+			<Node >
+				<OglModel color="0.6000 0.3000 0.3000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
+				<IdentityMapping />
+			</Node>             
+			<BarycentricMapping />   
+                </Node >
+
+        <!-- <OglModel color="1.000 1.000 1.000 0.6" name="visualModel" position="@visual/mo.position" quads="@visual/loader.quads" /> -->
+            
+		<Node name="tumor1" >
+			<Mesh filename="data/meshes/tumor1_registered_scaled.obj" name="loader" />
+			<MechanicalObject name="mo" />			
+			<Node>
+                            <OglModel color="1.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
+                            <IdentityMapping />
+			</Node>
+			<BarycentricMapping />
+                </Node >
+
+		<Node name="tumor2" >
+			<Mesh filename="data/meshes/tumor2_registered_scaled.obj" name="loader" />
+			<MechanicalObject name="mo" />		
+			<Node >
+				<OglModel color="1.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
+				<IdentityMapping />
+			</Node>
+			<BarycentricMapping />                 
+                </Node >
+
+                <Node name="vein1" >
+			<Mesh filename="data/meshes/hepatic_veins_scaled_centered.obj" name="loader" />
+			<MechanicalObject name="mo" />		
+			<Node >
+                            <OglModel color="0.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
+                            <IdentityMapping />
+			</Node>
+			<BarycentricMapping />                 
+                </Node >        
+	
+		<Node name="vein2" >
+                    <Mesh filename="data/meshes/arteries_scaled_centered.obj" name="loader" />
+                    <MechanicalObject name="mo" />		
+                    <Node >
+                        <OglModel color="1.000 0.000 0.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
+                        <IdentityMapping />
+                    </Node>
+                    <BarycentricMapping />                 
+                </Node >   
+
+		<LinearSolverConstraintCorrection solverName="solver" />  
+        </Node >
+<!--  	<PointCloudConstraintReinit listening="1" dst="FEM/markersPosOnGel/markersOngel" from="../markers/markers" maxForce="0.005" distBinding="0.01" distBindingInit="0.01"  draw_normal_scale="0.02" />  -->
+<!--         <HybridBindConstraint listening="1" dst="FEM/markersPosOnGel/markersOngel" from="../markers/markers" maxForce="0.005" minDist="0.01" minScore="0.01"  draw_normal_scale="0.02"/> -->
+       
+        <PointCloudConstraint listening="1" dst="FEM/markersPosOnGel/markersOngel" from="../markers/markers"  maxForce="0.005" draw_normal_scale="0.02" distBinding="0.03" />
+<!--         <ManualBindConstraint listening="1" dst="FEM/markersPosOnGel/markersOngel" from="../markers/markers"  maxForce="0.005" draw_normal_scale="0.02" distBinding="0.03" /> -->
+</Node>       

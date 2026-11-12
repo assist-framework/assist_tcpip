@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+
+<Node name="root" dt="0.01" gravity="0 0 0" >
+        <RequiredPlugin pluginName="ConectToRobotPlugin" />
+        <RequiredPlugin pluginName="ConstraintGeometryPlugin" />
+        <RequiredPlugin pluginName="NeedleConstraintPlugin" />
+        <RequiredPlugin pluginName="ConectToOptiTrack" />
+        <RequiredPlugin pluginName="ConectPlugin" />
+        <RequiredPlugin pluginName="SofaCUDA" />
+        <RequiredPlugin pluginName="SofaCUDADev" />
+        <RequiredPlugin pluginName="SofaAsyncSolvers" />
+        <RequiredPlugin pluginName="SofaCUDASolvers" />
+        <RequiredPlugin pluginName="RegistrationConstraintPlugin" />
+        <RequiredPlugin pluginName="OpenCVPlugin" />
+        <RequiredPlugin name="NetworkPluin" pluginName="networkplugin" />
+        <NetworkServer />
+        <!-- <RequiredPlugin pluginName="BoundaryConditionsPlugin" /> -->
+
+        <VisualStyle displayFlags="showVisualModels hideBehaviorModels showCollisionModels hideMappings hideForceFields hideWireframe" />
+	<FreeMotionAnimationLoop />
+	<GenericConstraintSolver tolerance="0.0001" maxIt="5000" printLog="false" />
+    
+	<ConnectToOptiTrack name="motiveData" drawScale="0.002" />     
+
+	<Node name="markers" >
+                <PointSetTopologyContainer name="Container" position="@../motiveData.trackedMarkers"/>
+		<PointSetTopologyModifier name="Modifier" />	
+		<MechanicalObject template="Vec3d" name="MO" position=" "/>     
+		<PointGeometry name="markers" />
+                <MirDetect name="MirData" listening= "1" from="markers"/>
+                <RemoteMir name="MIR" state="MO" matrix="@MirData.rotationMatrix" center="@MirData.Center"/>
+		<EngineToTopology name="pointsTopo" position="@../motiveData.trackedMarkers" />        
+		<SphereModel radius="0.001" color="1 0 1 1" />
+	</Node>
+        
+</Node>       
