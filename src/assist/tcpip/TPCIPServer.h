@@ -8,11 +8,11 @@
 #include <boost/thread.hpp>
 #include "opencv2/opencv.hpp"
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
+#include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/image/data/ImageData.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <assist/opencv/data/OpenCVImageData.h>
 
 #include <atomic>
@@ -30,11 +30,12 @@ namespace assist::tcpipserver {
 
 class tcpipServerThread;
 
-class tcpipServer : public core::TaskNode
+class tcpipServer : public virtual core::SimpleTaskNode,
+                    public core::TaskInput_OnSignal<core::RTEvent>
 {
 public:
+    void on_signal(core::RTEvent* /*event*/) override { execute(); }
 
-    core::DataLinkIn<core::DataRTScheduler> d_scheduler;
     core::DataLinkIn<assist::opencv::OpenCVImageData> d_imageIn;
 
 
@@ -60,12 +61,12 @@ public:
     std::mutex m_mutex;
 
     tcpipServer()
-        : d_scheduler(_init("scheduler", "Scheduler"))
-        , d_addr(initParams(&d_addr, std::string("192.168.122.38"), "multicastAddress", "MulticastAddress"))
-        , d_port(initParams(&d_port, 4013, "dataPort", "DataPort"))
+        : core::TaskInput_OnSignal<core::RTEvent>("scheduler", "Scheduler event input")
+        , d_addr(_init(std::string("192.168.122.38"), "multicastAddress", "MulticastAddress"))
+        , d_port(_init(4013, "dataPort", "DataPort"))
         , d_imageIn(_init("image", "Image"))
-        , d_scale(initParams(&d_scale, 1.0, "scale", "scale markers"))
-        , d_numberOfMaxConnections(initParams(&d_numberOfMaxConnections, 5, "NbrConnections", "nbrConections"))
+        , d_scale(_init(1.0, "scale", "scale markers"))
+        , d_numberOfMaxConnections(_init(5, "NbrConnections", "nbrConections"))
         , m_init(false)
         , m_bufferSize(0)
         , m_clientSocketVector(0)
@@ -76,14 +77,11 @@ public:
         m_thread = NULL;
         m_runThread = false;
 
-        installTask(std::bind(&tcpipServer::execute,this))
-                .addRequirements<core::TaskRequirement_Connected>({&d_scheduler})
-                .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-                .addInputs<core::TaskInput_OnTaskValidation >();
+        // Execution is driven by the connected RTScheduler signal.
 
-        d_numberOfMaxConnections.addCallback([=](){
-            this->resizeVector();;
-         });
+        d_numberOfMaxConnections.add_callback([this](){
+            this->resizeVector();
+        });
 
         init();
     }

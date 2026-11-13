@@ -29,13 +29,14 @@ file(GLOB_RECURSE SCENES_FILES
 #find_package(ament_cmake REQUIRED)
 #find_package(ament_cmake_auto REQUIRED)
 find_package(assist_core REQUIRED)
+find_package(Sofa.Core REQUIRED)
+find_package(Threads REQUIRED)
 find_package(assist_image REQUIRED)
 find_package(assist_cv REQUIRED)
 
 
 add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES} ${HEADER_FILES} ${SCENES_FILES})
-target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} assist_core assist_image assist_cv)
+target_link_libraries(${PROJECT_NAME} ${Boost_LIBRARIES} assist_core assist_image assist_cv Sofa.Core Threads::Threads)
 
 
-create_package()
-
+assist_create_plugin(${PROJECT_NAME})

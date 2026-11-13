@@ -6,11 +6,11 @@
 
 #include <boost/thread.hpp>
 
-#include <assist/core/model/TaskNode.h>
+#include <assist/core/model/nodes/SimpleTaskNode.h>
+#include <assist/core/model/tasks/TaskInputs.h>
 #include <assist/core/model/Base.h>
 #include <assist/core/components/RTScheduler.h>
 #include <assist/image/data/ImageData.h>
-#include <assist/core/model/TaskPolicy.h>
 #include <assist/opencv/task/BaseOpenCVFilter.h>
 
 #include <atomic>
@@ -24,11 +24,12 @@ typedef int SOCKET;
 
 namespace assist::tcpipclient {
 
-class tcpipclient : public core::TaskNode
+class tcpipclient : public virtual core::SimpleTaskNode,
+                    public core::TaskInput_OnSignal<core::RTEvent>
 {
 public:
+    void on_signal(core::RTEvent* /*event*/) override { execute(); }
 
-    core::DataLinkInOut<core::DataRTScheduler> d_scheduler;
     core::DataLinkOut<opencv::OpenCVImageData> d_image;
 
     core::Params<std::string> d_addr;

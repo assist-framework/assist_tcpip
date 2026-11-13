@@ -1,12 +1,12 @@
 @plugins:
-    assist_sofa, RegistrationConstraint, ConstraintGeometry, CollisionAlgorithm, SperryPlugin, ConectPlugin
+    assist_sofa, RegistrationConstraint, ConstraintGeometry, CollisionAlgorithm, SperryPlugin, ConectPlugin, Sofa.Component.Engine.Select, Sofa.Component.Constraint.Projective
+    assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [
             <?xml version="1.0"?>
             <Node name="root" gravity="0 -10 0" dt="0.1"  >
                 <VisualStyle displayFlags="showCollisionModels showBehaviorModels showForceFieldsModels" />
-            s
                 
                 
                 
@@ -30,7 +30,7 @@
                 <Node name="Mesh1">
                 <VisualStyle displayFlags="showCollisionModels" />
                     <EulerImplicitSolver rayleighMass="0.1" rayleighStiffness="0.1"/>
-                    <SparseLDLSolver name="ldl" template="CompressedRowSparseMatrix3" printLog="false"/>
+                    <SparseLDLSolver name="ldl" template="CompressedRowSparseMatrixMat3x3d" printLog="false"/>
             
                     <TetrahedronSetTopologyContainer position="@../CoarseGrid/HexaTop.position" tetrahedra="@../CoarseGrid/TetraContainer.tetrahedra" name="Container"  />
                     <TetrahedronSetTopologyModifier name="Modifier"/>
@@ -54,7 +54,9 @@
                     <MaxMotionForcefield name="Quant" forceN="0 0 1" drawScale='0'  maxIter="100000000" youngModulus='6000'  strain="0.30" method="0" start='0' posMarkers="@mstate.position" register="./saveDataValidation.bin" />
                 <!--            <DrawTrianglesComponent maxVonMisesPerNode="@Quant.moveQuant" triangles="@Container.triangles" maxStress="0.01" />-->
             
-                    <BoxConstraint name='ROI' box="-0.055 -0.055 -0.105  0.055 0.055 -0.095" drawBoxes="true" />
+                    <!-- BoxConstraint used to fix the DOFs inside this spatial box. -->
+                    <BoxROI name='ROI' box="-0.055 -0.055 -0.105  0.055 0.055 -0.095" drawBoxes="true" />
+                    <FixedProjectiveConstraint name='ROIConstraint' indices="@ROI.indices" />
                     <BoxROI name='ROITop' box="-0.055 -0.055 -0.005  0.055 0.055 0.005" drawBoxes="true" />
                     <SubsetGeometry name='TopLayerGeom' wholeGeometry='@WholeGeom' indices='@ROITop.indices' />
                     <LinearSolverConstraintCorrection linearSolver="@ldl" />

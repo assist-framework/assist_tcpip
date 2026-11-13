@@ -3,7 +3,6 @@
 
 namespace assist::tcpipclient {
 
-int TCPIPClientClass = core::RegisterObject("TCPIPClient")
-.add_task<tcpipclient>();
+int TCPIPClientClass = core::ObjectFactory::RegisterObject().add<tcpipclient>("TCPIPClient");
 }
 

@@ -3,8 +3,7 @@
 
 namespace assist::tcpipserver {
 
-int TCPIPServerClass = core::RegisterObject("TCPIPServer")
-.add_task<tcpipServer>();
+int TCPIPServerClass = core::ObjectFactory::RegisterObject().add<tcpipServer>("TCPIPServer");
 
 void tcpipServer::sendData(){
     if (d_port.getValue() == 0) return;
@@ -64,7 +63,7 @@ void tcpipServer::sendData(){
                 m_numberBitesSend[i] = 0;
             }
         m_numberBitesToSend = 0;
-        m_imageIn.copyFrom(width,height,channel,1,&m_bufferOut[3*4]);
+        m_imageIn.copyFrom(width, height, channel, 1, 1, &m_bufferOut[3*4]);
 
     }
 }

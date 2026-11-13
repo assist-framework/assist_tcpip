@@ -1,5 +1,6 @@
 @plugins:
     assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, ConectToOptiTrack, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPluin, BoundaryConditionsPlugin
+    assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [

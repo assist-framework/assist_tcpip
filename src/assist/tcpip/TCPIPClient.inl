@@ -5,11 +5,11 @@
 namespace assist::tcpipclient {
 
 tcpipclient::tcpipclient()
-    : d_scheduler(initLink(&d_scheduler, "scheduler", "Scheduler"))
-    , d_addr(initParams(&d_addr, std::string("10.0.10.45"), "multicastAddress", "MulticastAddress"))
-    , d_port(initParams(&d_port, 4013, "dataPort", "DataPort"))
-    , d_image(initLink(&d_image, "image", "Image"))
-    , d_scale(initParams(&d_scale, 1.0, "scale", "scale markers"))
+    : core::TaskInput_OnSignal<core::RTEvent>("scheduler", "Scheduler event input")
+    , d_addr(_init(std::string("10.0.10.45"), "multicastAddress", "MulticastAddress"))
+    , d_port(_init(4013, "dataPort", "DataPort"))
+    , d_image(_init("image", "Image"))
+    , d_scale(_init(1.0, "scale", "scale markers"))
     , m_readyThread(0)
     , m_init(false)
     , m_imageSizeWidth(0)
@@ -22,10 +22,6 @@ tcpipclient::tcpipclient()
     m_thread     = NULL;
     m_runThread = false;
 
-    installTask(std::bind(&tcpipclient::execute,this))
-            .addRequirements<core::TaskRequirement_Connected>({&d_image,&d_scheduler})
-            .addInputs<core::TaskInput_OnEvent<core::TaskEvent_Modification> >({&d_scheduler})
-            .addInputs<core::TaskInput_OnTaskValidation >();
 
 }
 
@@ -55,7 +51,7 @@ void tcpipclient::getData() {
     if (m_newData && (!m_readBuffer.empty())){
         {
             const std::lock_guard<std::mutex> lock(m_mutex);
-            m_image.copyFrom(m_imageSizeWidth,m_imageSizeHeight,m_imageSizeChannel,1,&m_readBuffer[0]);
+            m_image.copyFrom(m_imageSizeWidth, m_imageSizeHeight, m_imageSizeChannel, 1, 1, &m_readBuffer[0]);
 //            double max = m_readBuffer[0];
 //            for (int i=0; i<100000; i++) {
 //                if (m_readBuffer[i] > max)
