@@ -6,7 +6,8 @@
 #include <sstream>
 #include <cstdint>
 
-#include <assist/tcpip/ConnectToOptiTrack.h>
+#include <assist/core/type/Vec.h>
+#include <assist/core/type/RigidTypes.h>
 #include <assist/core/model/nodes/SimpleTaskNode.h>
 #include <assist/core/model/Base.h>
 

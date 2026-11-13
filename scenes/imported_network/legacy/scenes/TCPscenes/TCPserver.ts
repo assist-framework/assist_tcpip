@@ -1,6 +1,5 @@
 @plugins:
-    assist_sofa, assist_optitrack, Sofa.GL.Component.Rendering3D
-    assist_tcpip
+    assist_sofa, assist_optitrack, Sofa.GL.Component.Rendering3D, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [
@@ -45,6 +44,8 @@
                 </Node>
             </Node>
         ]
+        ./Liver/Surface/visu.position > positions
+        ./Liver/Surface/loader.triangles > triangles
 
     // Native replacement for the historical TCPserver, SceneStreamer,
     // NetworkPosition, NetworkTriangle and NetworkRigid objects.
@@ -53,8 +54,8 @@
         .enable_network = false
         .port = 1234
         .rigid_pose = "1 2 4 0 0 0 1"
-        .positions ~ SofaRoot0./Liver/Surface/visu.position
-        .triangles ~ SofaRoot0./Liver/Surface/loader.triangles
+        .positions ~ SofaRoot0.positions
+        .triangles ~ SofaRoot0.triangles
         .signal ~ NativeSofaSignal.fwd
 
     NativeSofaSignal : SofaSignal
