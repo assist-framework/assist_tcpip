@@ -1,5 +1,5 @@
 @plugins:
-    assist_sofa, NetworkPluin, OptiTrackPlugin
+    assist_sofa, NetworkPlugin, OptiTrackPlugin
     assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
