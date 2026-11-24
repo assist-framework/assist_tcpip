@@ -9,7 +9,7 @@
 	<SceneStreamer socket="@server.socket" />
 
 	<Node name="Liver">
-		<EulerImplicit name="EulerImplicit" rayleighMass="0.1" rayleighStiffness="0.1" />
+		<EulerImplicitSolver name="EulerImplicit" rayleighMass="0.1" rayleighStiffness="0.1" />
 		<CGLinearSolver name="CGLinearSolver" template="EigenSparseMatrixd" iterations="100" tolerance="1e-09" threshold="1e-09" />
 		
 		<MeshGmshLoader name="loader" filename="mesh/liver.msh"/>
@@ -21,7 +21,7 @@
 		<UniformMass name="UniformMass" vertexMass="1"/>
 
 		<Node name="Surface">
-				<MeshObjLoader name="loader" filename="mesh/liver.obj"/>
+				<MeshOBJLoader name="loader" filename="mesh/liver.obj"/>
 				<OglModel name="visu" color="0 1 0" position="@loader.position" triangles="@loader.triangles"/>
 				<BarycentricMapping name="BarycentricMapping"/>
 				

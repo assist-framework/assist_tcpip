@@ -1,6 +1,5 @@
 @plugins:
-    assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver,
-    assist_tcpip
+    assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver,, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [
@@ -43,7 +42,8 @@
             	
             	<Node name="FEM">         		 
             		<EulerImplicitSolver />
-                            <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioner="@solver" use_precond="true" update_step="10" />
+                            <PreconditionedMatrixFreeSystem name="assistPcgSystem1" assemblingRate="10" />
+                            <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioner="@solver" use_precond="true" linearSystem="@assistPcgSystem1" />
             		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrix3f"/>
             
                             <MeshVTKLoader name="loader" filename="../../assets/recovered/liver000.vtu"  />

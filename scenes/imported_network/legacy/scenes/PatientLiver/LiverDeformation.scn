@@ -29,7 +29,7 @@
         <UniformMass name="UniformMass" vertexMass="1"/>
         
         <Node name="CollisionSurface">
-            <MeshObjLoader name="loader" filename="mesh/liver.obj"/>
+            <MeshOBJLoader name="loader" filename="mesh/liver.obj"/>
             <TriangleSetTopologyContainer name="Container" src="@loader" />
             
             <MechanicalObject name="surfaceDOFs" />            

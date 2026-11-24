@@ -15,7 +15,7 @@ s
 
 
     <Node name="CoarseGrid" >
-            <RegularGrid name="HexaTop" n="10 10 10" min="-0.050 -0.050 -0.100" max="0.050 0.050 0" />
+            <RegularGridTopology name="HexaTop" n="10 10 10" min="-0.050 -0.050 -0.100" max="0.050 0.050 0" />
             <TetrahedronSetTopologyContainer name="TetraContainer" position="@HexaTop.position" />
             <TetrahedronSetTopologyModifier name="Modifier"/>
             <MechanicalObject name="mstate" template="Vec3d" showIndices="false" />

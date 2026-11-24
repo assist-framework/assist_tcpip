@@ -53,7 +53,7 @@
          
                 <Node name="markersPosOnGel" >
                         <VisualStyle displayFlags="showCollisionModels" />
-                        <MeshObjLoader name="loader" filename="data/meshes/markers_registered_scaled.obj" />
+                        <MeshOBJLoader name="loader" filename="data/meshes/markers_registered_scaled.obj" />
                         <PointSetTopologyContainer position="@loader.position" />
                         <MechanicalObject name="dofs" />                   
                         <PointGeometry name="markersOngel" />
@@ -68,7 +68,7 @@
                 
 		<Node name="visual" >			
 			<VisualStyle displayFlags="showCollisionModels showWireframe" />
-			<Mesh filename="data/meshes/parenchyma_scaled.obj" name="loader" />
+			<MeshTopology filename="data/meshes/parenchyma_scaled.obj" name="loader" />
 			<!-- <OglModel color="1.000 1.000 1.000 0.6" name="visualModel" /> -->
 			<MechanicalObject name="mo" />
                         <RemoteObject name="liver" state="mo" />
@@ -83,7 +83,7 @@
         <!-- <OglModel color="1.000 1.000 1.000 0.6" name="visualModel" position="@visual/mo.position" quads="@visual/loader.quads" /> -->
             
 		<Node name="tumor1" >
-			<Mesh filename="data/meshes/tumor1_registered_scaled.obj" name="loader" />
+			<MeshTopology filename="data/meshes/tumor1_registered_scaled.obj" name="loader" />
 			<MechanicalObject name="mo" />			
 			<Node>
                             <OglModel color="1.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
@@ -93,7 +93,7 @@
                 </Node >
 
 		<Node name="tumor2" >
-			<Mesh filename="data/meshes/tumor2_registered_scaled.obj" name="loader" />
+			<MeshTopology filename="data/meshes/tumor2_registered_scaled.obj" name="loader" />
 			<MechanicalObject name="mo" />		
 			<Node >
 				<OglModel color="1.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
@@ -103,7 +103,7 @@
                 </Node >
 
                 <Node name="vein1" >
-			<Mesh filename="data/meshes/hepatic_veins_scaled_centered.obj" name="loader" />
+			<MeshTopology filename="data/meshes/hepatic_veins_scaled_centered.obj" name="loader" />
 			<MechanicalObject name="mo" />		
 			<Node >
                             <OglModel color="0.000 0.000 1.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />
@@ -113,7 +113,7 @@
                 </Node >        
 	
 		<Node name="vein2" >
-                    <Mesh filename="data/meshes/arteries_scaled_centered.obj" name="loader" />
+                    <MeshTopology filename="data/meshes/arteries_scaled_centered.obj" name="loader" />
                     <MechanicalObject name="mo" />		
                     <Node >
                         <OglModel color="1.000 0.000 0.000 1" name="visualModel" position="@../mo.position" triangles="@../loader.triangles" />

@@ -23,14 +23,15 @@
                     <CGLinearSolver name="solver" iterations="150" tolerance="1e-5" threshold="1e-5" />
                     
                     <MeshGmshLoader name="loader" filename="../../assets/mesh/liver.msh"/>
-                    <MeshTopology name="Topology" tetrahedra="@loader.tetrahedra" />
+                    <TetrahedronSetTopologyContainer name="Topology" src="@loader" />
                     
                     <MechanicalObject name="State3D" position="@loader.position" />
                     
                     <UniformMass totalMass="5"/>
                     <MTetrahedronFEMForceField name="TetrahedronFEMForceField" poissonRatio="0.4" youngModulus="5000" />
                     
-                    <BoxConstraint name="BoxConstraint" box="0 -10 -10 10 10 10"/>
+                    <BoxROI name="assistBoxROI1" box="0 -10 -10 10 10 10" />
+                    <FixedProjectiveConstraint name="BoxConstraint" indices="@assistBoxROI1.indices" />
                     <UniformMass name="UniformMass" vertexMass="1"/>
                     
                     <Node name="CollisionSurface">
