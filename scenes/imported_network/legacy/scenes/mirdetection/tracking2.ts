@@ -1,5 +1,5 @@
 @plugins:
-    assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver,, assist_tcpip
+    assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [
@@ -41,7 +41,7 @@
             	</Node>
             	
             	<Node name="FEM">         		 
-            		<EulerImplicitSolver />
+            		<EulerImplicitIntegrationScheme />
                             <PreconditionedMatrixFreeSystem name="assistPcgSystem1" assemblingRate="10" />
                             <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioner="@solver" use_precond="true" linearSystem="@assistPcgSystem1" />
             		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrix3f"/>

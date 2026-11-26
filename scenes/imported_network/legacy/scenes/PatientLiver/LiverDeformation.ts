@@ -19,7 +19,7 @@
                   
             
                 <Node name="Patient1" activated="true" >
-                    <EulerImplicitSolver rayleighStiffness="0.1"  rayleighMass="0.1" vdamping="2" />
+                    <EulerImplicitIntegrationScheme rayleighStiffness="0.1"  rayleighMass="0.1" vdamping="2" />
                     <CGLinearSolver name="solver" iterations="150" tolerance="1e-5" threshold="1e-5" />
                     
                     <MeshGmshLoader name="loader" filename="../../assets/mesh/liver.msh"/>
@@ -42,7 +42,7 @@
                         <RemotePositionObject objectName="Liver" position="@surfaceDOFs.position" />
             			<RemoteTriangleObject objectName="Liver" triangles="@Container.triangles" activate="false" />
             			
-                        <Triangle />
+                        <TriangleCollisionModel />
                         
                         <BarycentricMapping />
                     </Node>

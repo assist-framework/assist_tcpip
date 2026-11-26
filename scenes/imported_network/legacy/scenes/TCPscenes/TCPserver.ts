@@ -14,7 +14,7 @@
                 <!-- Historical SceneStreamer ported to TcpGeometrySceneStreamer: <SceneStreamer socket="@server.socket" /> -->
             
                 <Node name="Liver">
-                    <EulerImplicitSolver name="EulerImplicit" rayleighMass="0.1" rayleighStiffness="0.1" />
+                    <EulerImplicitIntegrationScheme name="EulerImplicit" rayleighMass="0.1" rayleighStiffness="0.1" />
                     <CGLinearSolver name="CGLinearSolver" template="CompressedRowSparseMatrixMat3x3d" iterations="100" tolerance="1e-09" threshold="1e-09" />
                     
                     <MeshGmshLoader name="loader" filename="../../assets/mesh/liver.msh"/>

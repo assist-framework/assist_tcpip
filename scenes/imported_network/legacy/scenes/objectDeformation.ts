@@ -28,7 +28,7 @@
             
                 <Node name="Mesh1">
                 <VisualStyle displayFlags="showCollisionModels" />
-                    <EulerImplicitSolver rayleighMass="0.1" rayleighStiffness="0.1"/>
+                    <EulerImplicitIntegrationScheme rayleighMass="0.1" rayleighStiffness="0.1"/>
                     <SparseLDLSolver name="ldl" template="CompressedRowSparseMatrixMat3x3d" printLog="false"/>
             
                     <TetrahedronSetTopologyContainer position="@../CoarseGrid/HexaTop.position" tetrahedra="@../CoarseGrid/TetraContainer.tetrahedra" name="Container"  />
