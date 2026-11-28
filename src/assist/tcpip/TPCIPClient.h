@@ -52,7 +52,7 @@ public:
     tcpipclient();
     virtual ~tcpipclient();
 
-    void init();
+    void init() override;
     void getData();
 
     virtual void execute()

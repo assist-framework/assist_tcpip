@@ -6,23 +6,21 @@ namespace assist::tcpipclient {
 
 tcpipclient::tcpipclient()
     : core::TaskInput_OnSignal<core::RTEvent>("scheduler", "Scheduler event input")
+    , d_image(_init("image", "Image"))
     , d_addr(_init(std::string("10.0.10.45"), "multicastAddress", "MulticastAddress"))
     , d_port(_init(4013, "dataPort", "DataPort"))
-    , d_image(_init("image", "Image"))
     , d_scale(_init(1.0, "scale", "scale markers"))
     , m_readyThread(0)
     , m_init(false)
+    , m_thread(nullptr)
+    , m_runThread(false)
     , m_imageSizeWidth(0)
     , m_imageSizeHeight(0)
     , m_imageSizeChannel(0)
-    , m_newData(false)
     , m_bufferSize(0)
     , m_readBuffer(0)
+    , m_newData(false)
 {
-    m_thread     = NULL;
-    m_runThread = false;
-
-
 }
 
 tcpipclient::~tcpipclient() {

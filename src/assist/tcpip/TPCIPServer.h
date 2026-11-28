@@ -62,21 +62,21 @@ public:
 
     tcpipServer()
         : core::TaskInput_OnSignal<core::RTEvent>("scheduler", "Scheduler event input")
-        , d_addr(_init(std::string("192.168.122.38"), "multicastAddress", "MulticastAddress"))
-        , d_port(_init(4013, "dataPort", "DataPort"))
         , d_imageIn(_init("image", "Image"))
+        , d_port(_init(4013, "dataPort", "DataPort"))
         , d_scale(_init(1.0, "scale", "scale markers"))
+        , d_addr(_init(std::string("192.168.122.38"), "multicastAddress", "MulticastAddress"))
         , d_numberOfMaxConnections(_init(5, "NbrConnections", "nbrConections"))
+        , m_readyThread(0)
+        , m_thread(nullptr)
+        , m_runThread(false)
         , m_init(false)
         , m_bufferSize(0)
-        , m_clientSocketVector(0)
-        , m_numberBitesSend(0)
-        , m_numberBitesToSend(0)
         , m_numberOfConnectedClient(0)
+        , m_numberBitesToSend(0)
+        , m_numberBitesSend(0)
+        , m_clientSocketVector(0)
     {
-        m_thread = NULL;
-        m_runThread = false;
-
         // Execution is driven by the connected RTScheduler signal.
 
         d_numberOfMaxConnections.add_callback([this](){
@@ -99,7 +99,7 @@ public:
         m_clientSocketVector.reserve(d_numberOfMaxConnections.getValue());
     }
 
-    void init(){
+    void init() override {
     sendData();
     m_init = true;
     }
@@ -275,5 +275,4 @@ public:
 };
 
 }
-
 
