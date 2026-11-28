@@ -44,7 +44,7 @@
             		<EulerImplicitIntegrationScheme />
                             <PreconditionedMatrixFreeSystem name="assistPcgSystem1" assemblingRate="10" />
                             <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioner="@solver" use_precond="true" linearSystem="@assistPcgSystem1" />
-            		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrix3f"/>
+            		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrixMat3x3f"/>
             
                             <MeshVTKLoader name="loader" filename="../../assets/recovered/liver000.vtu"  />
                             <TetrahedronSetTopologyContainer name="Container" src="@loader" />

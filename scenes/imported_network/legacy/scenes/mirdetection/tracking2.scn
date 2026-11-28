@@ -38,7 +38,7 @@
 	<Node name="FEM">         		 
 		<EulerImplicitSolver />
                 <PCGLinearSolver iterations="20" tolerance="1e-9" preconditioners="solver" use_precond="true" update_step="10" />
-		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrix3f"/>
+		<CudaSparseLDLSolver name="solver" template="CompressedRowSparseMatrixMat3x3f"/>
 
                 <MeshVTKLoader name="loader" filename="data/meshes/liver000.vtu"  />
                 <TetrahedronSetTopologyContainer name="Container" src="@loader" />
