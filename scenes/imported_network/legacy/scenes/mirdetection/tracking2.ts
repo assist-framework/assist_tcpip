@@ -1,5 +1,5 @@
 @plugins:
-    assist_sofa, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver, assist_tcpip
+    assist_sofa, Sofa.Component.Mapping.Linear, ConectToRobotPlugin, ConstraintGeometry, NeedleConstraint, OptiTrackPlugin, ConectPlugin, SofaCUDA, SofaCUDADev, SofaAsyncSolvers, SofaCUDASolvers, RegistrationConstraint, NetworkPlugin, Sofa.GL.Component.Rendering3D, Sofa.Component.Constraint.Lagrangian.Solver, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [

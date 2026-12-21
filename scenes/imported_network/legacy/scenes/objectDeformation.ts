@@ -1,5 +1,5 @@
 @plugins:
-    assist_sofa, RegistrationConstraint, ConstraintGeometry, CollisionAlgorithm, SperryPlugin, ConectPlugin, Sofa.Component.Engine.Select, Sofa.Component.Constraint.Projective, assist_tcpip
+    assist_sofa, Sofa.Component.Mapping.Linear, RegistrationConstraint, ConstraintGeometry, CollisionAlgorithm, SperryPlugin, ConectPlugin, Sofa.Component.Engine.Select, Sofa.Component.Constraint.Projective, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [

@@ -1,5 +1,5 @@
 @plugins:
-    assist_sofa, assist_optitrack, Sofa.GL.Component.Rendering3D, assist_tcpip
+    assist_sofa, Sofa.Component.Mapping.Linear, assist_optitrack, Sofa.GL.Component.Rendering3D, assist_tcpip
 @assist:
     SofaRoot0 : SofaRoot
         @xml [
